@@ -6,6 +6,7 @@ from collections import deque
 from urllib.parse import urldefrag, urljoin, urlparse
 
 from bs4 import BeautifulSoup
+from requests.utils import requote_uri
 
 from cleaning.handlers import build_chain
 from core.models import Page, STATUS_FINISHED, STATUS_PAUSED, STATUS_RUNNING
@@ -31,7 +32,7 @@ class Crawler:
         self.on_claim = on_claim or (lambda url: None)                     # для P2P: «беру цю адресу»
         self.on_visited = on_visited or (lambda page, hits, links: None)   # для P2P: результат
 
-        self._queue = deque([(task.start_url, 0, None)])   # (адреса, глибина, батьківська адреса)
+        self._queue = deque([(self.clean_url(task.start_url), 0, None)])   # (адреса, глибина, батьківська адреса)
         self._visited = set()
         self.pages_done = 0
         self._remote_pending = set()       # адреси, які зараз обробляють інші вузли
@@ -108,6 +109,8 @@ class Crawler:
         loaded = self.loader.load(url)
         if loaded is None:                # заборонено в robots.txt
             return None
+        with self.lock:                   # після перенаправлення кінцеву адресу теж вважаємо відвіданою
+            self._visited.add(self.clean_url(loaded.url))
         soup = BeautifulSoup(loaded.html, "html.parser")
 
         title = soup.title.get_text(strip=True) if soup.title else ""
@@ -161,7 +164,7 @@ class Crawler:
     def _find_links(self, soup, base_url):
         result = []
         for a in soup.find_all("a", href=True):
-            link, _ = urldefrag(urljoin(base_url, a["href"]))   # прибираємо #якір
+            link = self.clean_url(urljoin(base_url, a["href"]))
             if self._link_allowed(link) and link not in result:
                 result.append(link)
         return result
@@ -170,9 +173,26 @@ class Crawler:
         parsed = urlparse(link)
         if parsed.scheme not in ("http", "https"):
             return False
-        if self.task.same_domain_only and parsed.netloc != urlparse(self.task.start_url).netloc:
+        if self.task.same_domain_only and \
+                self._host(parsed.netloc) != self._host(urlparse(self.task.start_url).netloc):
             return False
         return True
+
+    @staticmethod
+    def _host(netloc):
+        """example.com і www.example.com — це один сайт (багато сайтів перекидають на www)."""
+        netloc = netloc.lower()
+        return netloc[4:] if netloc.startswith("www.") else netloc
+
+    @staticmethod
+    def clean_url(url):
+        """Приводить адресу до одного вигляду, щоб та сама сторінка не оброблялась двічі:
+        прибирає #якір, кодує кирилицю (%D0%...) і додає "/" до адреси без шляху."""
+        url, _ = urldefrag(url.strip())
+        url = requote_uri(url)
+        if not urlparse(url).path:
+            url += "/"
+        return url
 
     @staticmethod
     def _read_metadata(soup):

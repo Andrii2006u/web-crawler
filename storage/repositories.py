@@ -94,7 +94,7 @@ class PageRepository:
     def site_statistics(self):
         """Статистика відвіданих сайтів: сторінок, помилок, збігів, середній час (ФВ-8)."""
         sql = """
-            SELECT substr(url, 1, instr(substr(url, 9), '/') + 8) AS site,
+            SELECT substr(url, 1, instr(substr(url, 9) || '/', '/') + 8) AS site,
                    COUNT(*) AS pages,
                    SUM(CASE WHEN http_status >= 400 OR http_status = 0 THEN 1 ELSE 0 END) AS errors,
                    SUM(match_count) AS matches,

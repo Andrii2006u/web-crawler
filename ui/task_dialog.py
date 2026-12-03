@@ -60,6 +60,10 @@ class TaskDialog(tk.Toplevel):
         except (tk.TclError, ValueError):
             messagebox.showerror("Помилка", "Глибина і кількість сторінок мають бути числами", parent=self)
             return
+        if depth < 0 or pages < 1:
+            messagebox.showerror("Помилка", "Глибина не може бути від'ємною, а сторінок має бути хоча б 1",
+                                 parent=self)
+            return
         self.result = CrawlTask(start_url=url, search_term=term, max_depth=depth,
                                 max_pages=pages, same_domain_only=self.domain_var.get())
         self.destroy()
