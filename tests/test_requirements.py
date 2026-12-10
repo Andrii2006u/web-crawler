@@ -183,9 +183,9 @@ class RequirementsTest(unittest.TestCase):
         self.assertTrue(os.path.exists(index))
         self.assertIn("stats.html", files)
         self.assertTrue(any(f.replace("\\", "/").endswith("courses/python.html") for f in files))
-        self.assertIn("<mark>Python</mark>",
-                      open(os.path.join(folder, [f for f in files if f.endswith("python.html")][0]),
-                           encoding="utf-8").read())
+        python_file = os.path.join(folder, [f for f in files if f.endswith("python.html")][0])
+        with open(python_file, encoding="utf-8") as f:
+            self.assertIn("<mark>Python</mark>", f.read())
 
     def test_fr11_p2p_two_nodes_share_work(self):
         """ФВ-11: два вузли сканують один сайт і ділять роботу між собою."""
