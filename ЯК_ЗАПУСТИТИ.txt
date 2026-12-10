@@ -1,0 +1,39 @@
+ВЕБ-СКАНЕР — ЯК ЗАПУСТИТИ
+Курсовий проєкт ТРПЗ, тема 11. Сергіюк Андрій, ІА-42
+Репозиторій: https://github.com/Andrii2006u/web-crawler
+
+Потрібно: Python 3.12 або новіший (https://www.python.org/downloads/,
+при встановленні поставити галочку "Add python.exe to PATH").
+
+WINDOWS (подвійним клацанням)
+1. Розпакувати архів.
+2. У теці web-crawler двічі клацнути run_windows.bat.
+   Під час першого запуску він сам встановить бібліотеки (потрібен інтернет,
+   близько 1 хвилини), далі програма відкривається одразу.
+
+ПЕРЕВІРКА НА НАВЧАЛЬНОМУ САЙТІ (без інтернету)
+1. Двічі клацнути start_demo_site.bat: запуститься навчальний сайт
+   і відкриється в браузері http://localhost:8000/index.html
+   (вікно з сайтом не закривати, поки йде перевірка).
+2. У програмі: "Нове завдання" -> адреса http://localhost:8000/index.html,
+   термін Python -> "Створити" -> "Старт / Продовжити".
+   Буде оброблено 12 адрес: 11 сторінок і одне посилання на неіснуючу
+   сторінку (код 404); сторінку /private/admin.html заборонено в robots.txt.
+
+ГОТОВИЙ WebCrawler.exe
+   Двічі клацнути build_windows.bat — програма з'явиться в теці dist.
+
+ВРУЧНУ (Windows, командний рядок у теці web-crawler)
+       py -m venv .venv
+       .venv\Scripts\python -m pip install -r requirements.txt
+       .venv\Scripts\python main.py
+
+MACOS / LINUX
+       python3 -m venv .venv
+       .venv/bin/pip install -r requirements.txt
+       .venv/bin/python main.py
+   Навчальний сайт: start_demo_site.command
+
+АВТОМАТИЧНІ ТЕСТИ (8 тестів, ~12 секунд)
+       .venv\Scripts\python -m unittest -v tests.test_requirements
+   (на macOS: .venv/bin/python -m unittest -v tests.test_requirements)
